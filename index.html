@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>タイピング練習</title>
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      text-align: center;
+      padding: 2em;
+      background-color: #f0f8ff;
+    }
+    h1 {
+      color: #333;
+    }
+    #task {
+      font-size: 1.5em;
+      margin: 1em 0;
+      color: #0066cc;
+    }
+    #inputArea {
+      font-size: 1.2em;
+      padding: 0.5em;
+      width: 80%;
+      max-width: 400px;
+    }
+    #feedback {
+      margin-top: 1em;
+      font-size: 1.2em;
+      color: green;
+    }
+
+    #keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: sans-serif;
+    }
+    .row {
+      display: flex;
+      gap: 4px;
+    }
+    button[data-key] {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background-color: #f0f0f0;
+      font-size: 14px;
+      min-width: 40px;
+    }
+    .highlight-correct {
+      background-color: #a8e6cf;
+    }
+    .highlight-wrong {
+      background-color: #ff8b94;
+    }
+    .highlight-next {
+      background-color: #ffd3b6;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>タイピング練習アプリ</h1>
+  <div id="task">スペースキーを押してみよう！</div>
+  <input type="text" id="inputArea" placeholder="ここに入力してね" autofocus />
+  <div id="feedback"></div>
+
+  <div id="keyboard">
+      <div class="row">
+        <button data-key="Escape">Esc</button>
+        <button data-key="F1">F1</button>
+        <button data-key="F2">F2</button>
+        <!-- ... F3〜F12など省略可能 -->
+      </div>
+      <div class="row">
+        <button data-key="Backquote">`</button>
+        <button data-key="Digit1">1</button>
+        <button data-key="Digit2">2</button>
+        <!-- ... -->
+        <button data-key="Backspace">←</button>
+      </div>
+      <div class="row">
+        <button data-key="Tab">Tab</button>
+        <button data-key="KeyQ">Q</button>
+        <button data-key="KeyW">W</button>
+        <!-- ... -->
+      </div>
+      <div class="row">
+        <button data-key="CapsLock">Caps</button>
+        <button data-key="KeyA">A</button>
+        <!-- ... -->
+        <button data-key="Enter">Enter</button>
+      </div>
+      <div class="row">
+        <button data-key="ShiftLeft">Shift</button>
+        <button data-key="KeyZ">Z</button>
+        <!-- ... -->
+        <button data-key="ShiftRight">Shift</button>
+      </div>
+      <div class="row">
+        <button data-key="ControlLeft">Ctrl</button>
+        <button data-key="AltLeft">Alt</button>
+        <button data-key="Space">Space</button>
+        <button data-key="AltRight">Alt</button>
+        <button data-key="ControlRight">Ctrl</button>
+      </div>
+  </div>
+
+  <script>
+    const taskList = [
+      { key: " ", label: "スペースキーを押してみよう！" },
+      { key: "Backspace", label: "バックスペースで文字を消してみよう！" },
+      { key: "Enter", label: "Enterキーを押してみよう！" },
+      { key: "Ctrl+Z", label: "Ctrl + Z を押してみよう！（元に戻す）" }
+    ];
+
+    let currentTask = 0;
+    const taskDiv = document.getElementById("task");
+    const inputArea = document.getElementById("inputArea");
+    const feedback = document.getElementById("feedback");
+
+    function nextTask() {
+      currentTask++;
+      if (currentTask < taskList.length) {
+        taskDiv.textContent = taskList[currentTask].label;
+        inputArea.value = "";
+        feedback.textContent = "";
+      } else {
+        taskDiv.textContent = "ぜんぶできたね！すごい！🎉";
+        inputArea.disabled = true;
+      }
+    }
+
+    inputArea.addEventListener("keydown", (e) => {
+      const pressedCode = e.code;
+      const expected = taskList[currentTask].key;
+
+        console.log("Press:",pressedCode,"Expect:",expected)
+
+      if (
+        (expected === "Ctrl+Z" && e.ctrlKey && e.key === "z") ||
+        e.key === expected
+      ) {
+        feedback.textContent = "できたよ！👍";
+        setTimeout(nextTask, 1500);
+      } else {
+        feedback.textContent = "ちょっとちがうかも…もういちど！";
+      }
+
+      document.querySelectorAll("[data-key]").forEach(btn => {
+        btn.classList.remove("highlight-correct", "highlight-wrong", "highlight-next");
+      });
+    
+      const pressedBtn = document.querySelector(`[data-key="${pressedCode}"]`);
+      const expectedBtn = document.querySelector(`[data-key="${expected}"]`);
+    
+      if (expectedBtn) expectedBtn.classList.add("highlight-next");
+      if (pressedBtn) {
+        if (pressedCode === expected) {
+          pressedBtn.classList.add("highlight-correct");
+        } else {
+          pressedBtn.classList.add("highlight-wrong");
+        }
+      }
+
+
+    });
+
+  </script>
+</body>
+</html>
