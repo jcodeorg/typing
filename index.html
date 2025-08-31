@@ -183,42 +183,41 @@
       { key: "ControlLeft+KeyZ", label: "コントロール + Z を押してみよう！（元に戻す）" },
       { key: "Space", label: "スペース キーを押してみよう！" },
       { key: "Backspace", label: "バックスペースで文字を消してみよう！" },
+      { key: "Enter", label: "エンター キーを押してみよう！" },
+      { key: "ControlLeft+KeyZ", label: "コントロール + Z を押してみよう！（元に戻す）" },
     ];
 
     let currentTask = 0;
+    let correctCount = 0;
     const taskDiv = document.getElementById("task");
     const inputArea = document.getElementById("inputArea");
     const feedback = document.getElementById("feedback");
 
     function nextTask() {
-      currentTask++;
-      if (currentTask < taskList.length) {
+    currentTask++;
+    correctCount = 0;
+    if (currentTask < taskList.length) {
         taskDiv.textContent = taskList[currentTask].label;
-        // バックスペース練習の前に inputArea に abcdefg をセット
-        if (taskList[currentTask].key === "Backspace") {
-          inputArea.value = "abcdefg";
-        } else {
-          inputArea.value = "";
-        }
-        // ControlLeft+KeyZ の場合は最初のメッセージを表示
-        if (taskList[currentTask].key === "ControlLeft+KeyZ") {
-          feedback.textContent = "まず、ctrl キーを押して";
-        } else {
-          feedback.textContent = "";
-        }
-        // キーをハイライト
-        document.querySelectorAll("[data-key]").forEach(btn => {
-            btn.classList.remove("highlight-correct", "highlight-wrong", "highlight-next");
-        });
-        const expectedKeys = taskList[currentTask].key.split('+');
-        expectedKeys.forEach(expected => {
-            const expectedBtn = document.querySelector(`[data-key="${expected}"]`);
-            if (expectedBtn) expectedBtn.classList.add("highlight-next");
-        });
-      } else {
-        taskDiv.textContent = "ぜんぶできたね！すごい！🎉";
-        inputArea.disabled = true;
-      }
+    // inputArea の値は初期のみセット。以降は変更しない。
+    // ControlLeft+KeyZ の場合は最初のメッセージを表示
+    if (taskList[currentTask].key === "ControlLeft+KeyZ") {
+      feedback.textContent = "まず、ctrl キーを押して";
+    } else {
+      feedback.textContent = "";
+    }
+    // キーをハイライト
+    document.querySelectorAll("[data-key]").forEach(btn => {
+      btn.classList.remove("highlight-correct", "highlight-wrong", "highlight-next");
+    });
+    const expectedKeys = taskList[currentTask].key.split('+');
+    expectedKeys.forEach(expected => {
+      const expectedBtn = document.querySelector(`[data-key="${expected}"]`);
+      if (expectedBtn) expectedBtn.classList.add("highlight-next");
+    });
+  } else {
+    taskDiv.textContent = "ぜんぶできたね！すごい！🎉";
+    inputArea.disabled = true;
+  }
     }
 
     inputArea.addEventListener("keydown", (e) => {
@@ -233,25 +232,33 @@
       }
 
 
-      if (taskList[currentTask].key === "ControlLeft+KeyZ") {
-        if (!e.ctrlKey && e.code !== "ControlLeft") {
-          feedback.textContent = "まず、ctrl キーを押して";
-        } else if (e.ctrlKey && e.code !== "KeyZ") {
-          feedback.textContent = "そのまま ctrl を押したまま z を押して";
-        } else if (e.ctrlKey && e.code === "KeyZ") {
-          feedback.textContent = "できたよ！👍";
-          setTimeout(nextTask, 1500);
-        } else {
-          feedback.textContent = "ちょっとちがうかも…もういちど！";
-        }
-      } else {
-        if (correct) {
-          feedback.textContent = "できたよ！👍";
-          setTimeout(nextTask, 1500);
-        } else {
-          feedback.textContent = "ちょっとちがうかも…もういちど！";
-        }
+  if (taskList[currentTask].key === "ControlLeft+KeyZ") {
+    if (!e.ctrlKey && e.code !== "ControlLeft") {
+      feedback.textContent = "まず、ctrl キーを押して";
+    } else if (e.ctrlKey && e.code !== "KeyZ") {
+      feedback.textContent = "そのまま ctrl を押したまま z を押して";
+    } else if (e.ctrlKey && e.code === "KeyZ") {
+      correctCount++;
+      feedback.textContent = `できたよ！もう一度！👍（${correctCount}/5）`;
+      if (correctCount >= 5) {
+        correctCount = 0;
+        setTimeout(nextTask, 1000);
       }
+    } else {
+      feedback.textContent = "ちょっとちがうかも…もういちど！";
+    }
+  } else {
+    if (correct) {
+      correctCount++;
+      feedback.textContent = `できたよ！もう一度！👍（${correctCount}/5）`;
+      if (correctCount >= 5) {
+        correctCount = 0;
+        setTimeout(nextTask, 1000);
+      }
+    } else {
+      feedback.textContent = "ちょっとちがうかも…もういちど！";
+    }
+  }
 
       document.querySelectorAll("[data-key]").forEach(btn => {
         btn.classList.remove("highlight-correct", "highlight-wrong");
@@ -288,6 +295,8 @@
 
     // ページロード時
     window.addEventListener('DOMContentLoaded', () => {
+        inputArea.value = "abcdefg";
+        inputArea.setSelectionRange(3, 3);
         currentTask = -1;
         nextTask();
     });
